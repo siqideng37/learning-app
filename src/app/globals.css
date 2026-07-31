@@ -35,3 +35,10 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .connections { margin: 8px 0 0; padding-left: 18px; }
 .error { color: crimson; }
 .subtle { opacity: 0.7; }
+
+.nodes { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+.node-search { padding: 8px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); font: inherit; background: Canvas; color: inherit; }
+.node-rows { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.node-rows button { cursor: pointer; border: none; }
+.node-detail { padding: 12px; border-radius: 8px; background: rgba(128,128,128,0.08); }
+.badge { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(79,70,229,0.25); margin-left: 6px; }
