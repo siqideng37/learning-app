@@ -1,6 +1,6 @@
 import type { LlmClient } from "@/llm/types";
 import {
-  findSimilarNodes, createEdge, getNodeWithEdges, type Node,
+  findSimilarNodes, createEdge, type Node,
 } from "@/db/repo/graph-repo";
 import { resolveRelationType } from "@/db/ontology/registry";
 import { createConnectionSuggestion } from "@/db/repo/suggestions-repo";
@@ -21,13 +21,8 @@ export async function connect(
   const suggestions: { newNodeName: string; relatedNodeName: string; reason: string }[] = [];
   const newIds = newNodes.map((n) => n.id);
 
-  for (const inputNode of newNodes) {
-    // newNodes may carry a stale in-memory copy captured before the node's
-    // embedding was persisted (createNode + updateNodeEmbedding are separate
-    // calls upstream). Re-fetch to see the current embedding.
-    const current = await getNodeWithEdges(db, inputNode.id);
-    const node = current?.node;
-    if (!node?.embedding) continue;
+  for (const node of newNodes) {
+    if (!node.embedding) continue;
     const candidates = await findSimilarNodes(db, node.embedding, {
       limit: CONNECT_CANDIDATE_LIMIT, excludeIds: newIds,
     });

@@ -69,7 +69,7 @@ export async function resolve(
       sourceThreadId: sourceThreadId ?? undefined,
     });
     await updateNodeEmbedding(db, node.id, vector);
-    created.push(node);
+    created.push({ ...node, embedding: vector });
     byName.set(normalizeName(entity.name), node);
   }
 

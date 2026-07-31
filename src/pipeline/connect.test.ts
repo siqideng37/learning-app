@@ -22,7 +22,7 @@ async function embeddedNode(db: never, name: string, type: string) {
   const node = await createNode(db, { name, type, plane: "language" });
   const [v] = await embeddings.embed([name]);
   await updateNodeEmbedding(db, node.id, v);
-  return node;
+  return { ...node, embedding: v };
 }
 
 describe("connect service", () => {
