@@ -1,0 +1,134 @@
+import Anthropic from "@anthropic-ai/sdk";
+import type {
+  LlmClient, ExtractedEntity, ExtractedRelationship, ConnectionJudgment, Vocabulary,
+} from "./types";
+import type { Node } from "@/db/repo/graph-repo";
+
+interface ExtractionInput {
+  entities: ExtractedEntity[];
+  relationships: ExtractedRelationship[];
+}
+interface JudgmentInput {
+  judgments: ConnectionJudgment[];
+}
+
+function toolInput<T>(message: { content: Array<{ type: string; input?: unknown }> }): T {
+  const block = message.content.find((b) => b.type === "tool_use");
+  if (!block || block.input === undefined) {
+    throw new Error("Anthropic response missing tool_use block");
+  }
+  return block.input as T;
+}
+
+export class AnthropicLlmClient implements LlmClient {
+  private client: Anthropic;
+  private model: string;
+
+  constructor(opts: { apiKey: string; model: string; client?: Anthropic }) {
+    this.client = opts.client ?? new Anthropic({ apiKey: opts.apiKey });
+    this.model = opts.model;
+  }
+
+  async extract(text: string, vocabulary: Vocabulary): Promise<ExtractionInput> {
+    const message = await this.client.messages.create({
+      model: this.model,
+      max_tokens: 2048,
+      tools: [
+        {
+          name: "record",
+          description: "Record entities and relationships extracted from the text.",
+          input_schema: {
+            type: "object",
+            properties: {
+              entities: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    name: { type: "string" },
+                    type: { type: "string" },
+                    plane: { type: "string", enum: ["world", "language"] },
+                    summary: { type: "string" },
+                    aliases: { type: "array", items: { type: "string" } },
+                  },
+                  required: ["name", "type", "plane", "summary", "aliases"],
+                },
+              },
+              relationships: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    sourceName: { type: "string" },
+                    relation: { type: "string" },
+                    targetName: { type: "string" },
+                    description: { type: "string" },
+                  },
+                  required: ["sourceName", "relation", "targetName", "description"],
+                },
+              },
+            },
+            required: ["entities", "relationships"],
+          },
+        },
+      ],
+      tool_choice: { type: "tool", name: "record" },
+      messages: [
+        {
+          role: "user",
+          content:
+            `Extract entities and relationships from the text below for a personal knowledge graph.\n` +
+            `Reuse these existing entity types when they fit: ${vocabulary.nodeTypes.join(", ") || "(none yet)"}.\n` +
+            `Reuse these existing relations when they fit: ${vocabulary.relations.join(", ") || "(none yet)"}.\n` +
+            `Only decompose a word into roots when the text is specifically about the word's meaning/origin.\n\n` +
+            `TEXT:\n${text}`,
+        },
+      ],
+    });
+    return toolInput<ExtractionInput>(message);
+  }
+
+  async judgeConnections(newNode: Node, candidates: Node[]): Promise<ConnectionJudgment[]> {
+    const message = await this.client.messages.create({
+      model: this.model,
+      max_tokens: 2048,
+      tools: [
+        {
+          name: "record",
+          description: "Record which candidate nodes are meaningfully, non-obviously connected to the new node.",
+          input_schema: {
+            type: "object",
+            properties: {
+              judgments: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    candidateId: { type: "string" },
+                    related: { type: "boolean" },
+                    relation: { type: "string" },
+                    reason: { type: "string" },
+                  },
+                  required: ["candidateId", "related", "relation", "reason"],
+                },
+              },
+            },
+            required: ["judgments"],
+          },
+        },
+      ],
+      tool_choice: { type: "tool", name: "record" },
+      messages: [
+        {
+          role: "user",
+          content:
+            `New node: "${newNode.name}" (${newNode.type}). Candidates:\n` +
+            candidates.map((c) => `- id=${c.id} "${c.name}" (${c.type}): ${c.summary}`).join("\n") +
+            `\n\nMark a candidate related ONLY if the connection is meaningful and non-obvious ` +
+            `(a shared root/hub, a surprising cross-domain bridge). A mere same-category coincidence is NOT related.`,
+        },
+      ],
+    });
+    return toolInput<JudgmentInput>(message).judgments;
+  }
+}
