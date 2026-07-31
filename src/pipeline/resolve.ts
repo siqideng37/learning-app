@@ -5,6 +5,7 @@ import {
   createNode, findNodeByNameAndType, updateNodeEmbedding, findSimilarNodes, createEdge,
   type Node,
 } from "@/db/repo/graph-repo";
+import { normalizeName } from "@/db/repo/normalize";
 import type { TestDb } from "@/db/testing/test-db";
 import type { Database } from "@/db/client";
 
@@ -45,7 +46,7 @@ export async function resolve(
     const existing = await findNodeByNameAndType(db, entity.name, typeName);
     if (existing) {
       matched.push(existing);
-      byName.set(entity.name.toLowerCase(), existing);
+      byName.set(normalizeName(entity.name), existing);
       continue;
     }
 
@@ -69,13 +70,13 @@ export async function resolve(
     });
     await updateNodeEmbedding(db, node.id, vector);
     created.push(node);
-    byName.set(entity.name.toLowerCase(), node);
+    byName.set(normalizeName(entity.name), node);
   }
 
   let edgeCount = 0;
   for (const rel of extracted.relationships) {
-    const source = byName.get(rel.sourceName.toLowerCase());
-    const target = byName.get(rel.targetName.toLowerCase());
+    const source = byName.get(normalizeName(rel.sourceName));
+    const target = byName.get(normalizeName(rel.targetName));
     if (!source || !target) continue; // endpoint not among resolved entities — skip
     const { name: relationName } = await resolveRelationType(db, { name: rel.relation });
     await createEdge(db, {

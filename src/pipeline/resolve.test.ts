@@ -64,6 +64,21 @@ describe("resolve service", () => {
     expect(res.edgeCount).toBe(1);
   });
 
+  it("links a relationship endpoint despite quote/whitespace differences in names", async () => {
+    const db = await freshDb();
+    const res = await resolve({ db, embeddings }, {
+      entities: [
+        { name: "Minneapolis", type: "Word", plane: "language", summary: "", aliases: [] },
+        { name: "-polis", type: "Root", plane: "language", summary: "", aliases: [] },
+      ],
+      relationships: [
+        // relationship refers to the same entities but with surrounding whitespace/quotes
+        { sourceName: "  Minneapolis  ", relation: "contains_root", targetName: "\"-polis\"", description: "" },
+      ],
+    }, null);
+    expect(res.edgeCount).toBe(1);
+  });
+
   it("marks nodes self_authored when origin is a note", async () => {
     const db = await freshDb();
     const res = await resolve({ db, embeddings }, {
