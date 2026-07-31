@@ -13,10 +13,12 @@ describe("VoyageEmbeddingClient", () => {
     const out = await c.embed(["a", "b"]);
 
     expect(out).toEqual([[0.1, 0.2], [0.3, 0.4]]);
-    const [url, init] = fetchImpl.mock.calls[0];
+    const call = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    const url = call[0];
+    const init = call[1];
     expect(url).toBe("https://api.voyageai.com/v1/embeddings");
-    expect(init.headers.Authorization).toBe("Bearer pa-x");
-    expect(JSON.parse(init.body)).toEqual({ input: ["a", "b"], model: "voyage-3.5" });
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer pa-x");
+    expect(JSON.parse(init.body as string)).toEqual({ input: ["a", "b"], model: "voyage-3.5" });
   });
 
   it("throws on a non-200 response", async () => {
