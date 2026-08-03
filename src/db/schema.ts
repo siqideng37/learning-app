@@ -6,6 +6,7 @@ import {
   timestamp,
   jsonb,
   index,
+  vector,
 } from "drizzle-orm/pg-core";
 
 export const PLANES = ["world", "language"] as const;
@@ -68,6 +69,7 @@ export const nodes = pgTable(
     plane: text("plane").notNull(), // one of PLANES
     summary: text("summary").notNull().default(""),
     aliases: jsonb("aliases").notNull().default(sql`'[]'::jsonb`),
+    embedding: vector("embedding", { dimensions: 1024 }),
     origin: text("origin").notNull().default("looked_up"), // NODE_ORIGINS
     sourceThreadId: uuid("source_thread_id").references(() => threads.id, {
       onDelete: "set null",

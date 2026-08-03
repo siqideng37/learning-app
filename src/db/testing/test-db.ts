@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 import { drizzle } from "drizzle-orm/pglite";
 import * as schema from "@/db/schema";
 
@@ -28,7 +29,7 @@ function readMigrationStatements(): string[] {
 }
 
 export async function createTestDb() {
-  const client = new PGlite();
+  const client = new PGlite({ extensions: { vector } });
   const db = drizzle(client, { schema });
 
   for (const statement of readMigrationStatements()) {
