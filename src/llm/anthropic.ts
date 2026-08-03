@@ -24,8 +24,8 @@ export class AnthropicLlmClient implements LlmClient {
   private client: Anthropic;
   private model: string;
 
-  constructor(opts: { apiKey: string; model: string; client?: Anthropic }) {
-    this.client = opts.client ?? new Anthropic({ apiKey: opts.apiKey });
+  constructor(opts: { apiKey: string; model: string; baseURL?: string; client?: Anthropic }) {
+    this.client = opts.client ?? new Anthropic({ apiKey: opts.apiKey, baseURL: opts.baseURL });
     this.model = opts.model;
   }
 

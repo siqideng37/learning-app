@@ -7,7 +7,7 @@ export function getPipelineDeps() {
   const cfg = env();
   return {
     db: getDb(),
-    llm: new AnthropicLlmClient({ apiKey: cfg.anthropicApiKey, model: cfg.llmModel }),
+    llm: new AnthropicLlmClient({ apiKey: cfg.anthropicApiKey, model: cfg.llmModel, baseURL: cfg.llmBaseUrl }),
     embeddings: new VoyageEmbeddingClient({ apiKey: cfg.voyageApiKey, model: cfg.embeddingModel }),
   };
 }

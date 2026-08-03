@@ -8,6 +8,9 @@ const schema = z.object({
   VOYAGE_API_KEY: z.string().min(1),
   LLM_MODEL: z.string().min(1).default("claude-sonnet-5"),
   EMBEDDING_MODEL: z.string().min(1).default("voyage-3.5"),
+  // Optional: point the Anthropic-SDK client at an Anthropic-compatible
+  // endpoint (e.g. Moonshot/Kimi). Unset → the real Anthropic API.
+  LLM_BASE_URL: z.string().min(1).optional(),
 });
 
 export interface Env {
@@ -18,6 +21,7 @@ export interface Env {
   voyageApiKey: string;
   llmModel: string;
   embeddingModel: string;
+  llmBaseUrl?: string;
 }
 
 export function loadEnv(source: Record<string, string | undefined>): Env {
@@ -36,6 +40,7 @@ export function loadEnv(source: Record<string, string | undefined>): Env {
     voyageApiKey: parsed.data.VOYAGE_API_KEY,
     llmModel: parsed.data.LLM_MODEL,
     embeddingModel: parsed.data.EMBEDDING_MODEL,
+    llmBaseUrl: parsed.data.LLM_BASE_URL,
   };
 }
 
