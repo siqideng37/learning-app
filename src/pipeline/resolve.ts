@@ -38,22 +38,35 @@ export async function resolve(
   const suggestedDuplicates: ResolveResult["suggestedDuplicates"] = [];
   const byName = new Map<string, Node>(); // resolved nodes this run, keyed by lowercased name
 
+  // Phase 1: classify each entity as a match (reuse existing) or new — no
+  // embeddings needed, so no external calls here.
+  const toCreate: { entity: ExtractedEntity; typeName: string }[] = [];
   for (const entity of extracted.entities) {
     const { name: typeName } = await resolveNodeType(db, {
       name: entity.type, plane: entity.plane === "language" ? "language" : "world",
     });
-
     const existing = await findNodeByNameAndType(db, entity.name, typeName);
     if (existing) {
       matched.push(existing);
       byName.set(normalizeName(entity.name), existing);
-      continue;
+    } else {
+      toCreate.push({ entity, typeName });
     }
+  }
 
-    // New node: embed, create, store embedding.
-    const [vector] = await embeddings.embed([`${entity.name}. ${entity.summary}`]);
+  // Phase 2: embed all new entities in ONE batched request (Voyage bills and
+  // rate-limits per request, so batching is both cheaper and avoids 429s).
+  const vectors =
+    toCreate.length > 0
+      ? await embeddings.embed(toCreate.map(({ entity }) => `${entity.name}. ${entity.summary}`))
+      : [];
 
-    // Conservative duplicate check: high similarity to a DIFFERENT node → suggest, don't merge.
+  // Phase 3: for each new entity, run the conservative duplicate check against
+  // its pre-computed vector, then create + store.
+  for (let i = 0; i < toCreate.length; i++) {
+    const { entity, typeName } = toCreate[i];
+    const vector = vectors[i];
+
     const near = await findSimilarNodes(db, vector, { limit: 1, excludeIds: [] });
     if (near.length > 0 && near[0].embedding && cosine(vector, near[0].embedding) >= DUPLICATE_SIMILARITY_THRESHOLD) {
       suggestedDuplicates.push({ entity: entity.name, existingNodeId: near[0].id });
