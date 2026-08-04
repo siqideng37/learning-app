@@ -31,6 +31,17 @@ describe("loadEnv", () => {
     expect(env.embeddingModel).toBe("voyage-3.5-lite");
   });
 
+  it("honors LLM_BASE_URL when set, and is undefined when absent", () => {
+    const base = {
+      DATABASE_URL: "x", APP_PASSWORD: "y", AUTH_SECRET: "z".repeat(32),
+      ANTHROPIC_API_KEY: "a", VOYAGE_API_KEY: "b",
+    };
+    expect(loadEnv(base).llmBaseUrl).toBeUndefined();
+    expect(
+      loadEnv({ ...base, LLM_BASE_URL: "https://api.moonshot.ai/anthropic" }).llmBaseUrl,
+    ).toBe("https://api.moonshot.ai/anthropic");
+  });
+
   it("throws listing all missing keys", () => {
     expect(() => loadEnv({})).toThrowError(/DATABASE_URL.*APP_PASSWORD.*AUTH_SECRET.*ANTHROPIC_API_KEY.*VOYAGE_API_KEY/s);
   });
