@@ -16,6 +16,7 @@ export function ChatView() {
   const [mode, setMode] = useState<Mode>("ask");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadThreads = useCallback(async () => {
     const res = await fetch("/api/threads");
@@ -42,6 +43,7 @@ export function ChatView() {
     const input = text;
     setText("");
     setBusy(true);
+    setError(null);
     try {
       if (mode === "capture") {
         const res = await fetch("/api/chat", {
@@ -49,22 +51,26 @@ export function ChatView() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ threadId, mode: "capture", text: input }),
         });
-        if (res.ok) {
-          const summary: Summary & { threadId: string } = await res.json();
-          setThreadId(summary.threadId);
-          setCaptures((c) => [...c, summary]);
-          await loadThreads();
-        }
+        if (!res.ok) { setError(`Capture failed (${res.status})`); return; }
+        const summary: Summary & { threadId: string } = await res.json();
+        setThreadId(summary.threadId);
+        setCaptures((c) => [...c, summary]);
+        await loadThreads();
         return;
       }
 
-      // Ask: show the user message, then stream the assistant reply.
+      // Ask: show the user message + an empty assistant bubble, then stream.
       setMessages((m) => [...m, { role: "user", content: input }, { role: "assistant", content: "" }]);
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ threadId, mode: "ask", text: input }),
       });
+      if (!res.ok) {
+        setError(`Ask failed (${res.status})`);
+        setMessages((m) => m.slice(0, -1)); // drop the empty assistant placeholder
+        return;
+      }
       const newId = res.headers.get("x-thread-id");
       if (newId) setThreadId(newId);
       const reader = res.body?.getReader();
@@ -82,6 +88,12 @@ export function ChatView() {
         }
       }
       await loadThreads();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong");
+      // if an empty assistant bubble is dangling from a failed ask, drop it
+      setMessages((m) =>
+        m.length && m[m.length - 1].role === "assistant" && m[m.length - 1].content === "" ? m.slice(0, -1) : m,
+      );
     } finally {
       setBusy(false);
     }
@@ -111,6 +123,7 @@ export function ChatView() {
             rows={3}
             disabled={busy}
           />
+          {error && <p className="error">{error}</p>}
           <button className="send" onClick={send} disabled={busy || !text.trim()}>
             {busy ? "…" : mode === "ask" ? "Ask" : "Add to graph"}
           </button>
