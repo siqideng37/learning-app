@@ -13,6 +13,23 @@ interface JudgmentInput {
   judgments: ConnectionJudgment[];
 }
 
+// Anthropic requires strictly alternating roles. Orphaned turns (e.g. a user
+// message left behind when a prior answer's stream failed before persisting)
+// can produce consecutive same-role messages; merge them so the request is
+// always valid.
+function coalesceTurns(turns: { role: "user" | "assistant"; content: string }[]) {
+  const out: { role: "user" | "assistant"; content: string }[] = [];
+  for (const turn of turns) {
+    const last = out[out.length - 1];
+    if (last && last.role === turn.role) {
+      last.content = `${last.content}\n\n${turn.content}`;
+    } else {
+      out.push({ role: turn.role, content: turn.content });
+    }
+  }
+  return out;
+}
+
 function toolInput<T>(message: { content: Array<{ type: string; input?: unknown }> }): T {
   const block = message.content.find((b) => b.type === "tool_use");
   if (!block || block.input === undefined) {
@@ -138,16 +155,17 @@ export class AnthropicLlmClient implements LlmClient {
       ? "Relevant things this person has already learned (build on these, stay consistent):\n" +
         context.nodes.map((n) => `- ${n.name} (${n.type}): ${n.summary}`).join("\n")
       : "";
+    const turns = coalesceTurns([
+      ...history.map((h) => ({ role: h.role, content: h.content })),
+      { role: "user" as const, content: question },
+    ]);
     const stream = await this.client.messages.create({
       model: this.model,
       max_tokens: 1024,
       system:
         "You are a concise, friendly tutor helping the user build a personal knowledge graph. " +
         "Answer clearly and briefly. " + grounding,
-      messages: [
-        ...history.map((h) => ({ role: h.role, content: h.content })),
-        { role: "user" as const, content: question },
-      ],
+      messages: turns,
       stream: true,
     });
     for await (const event of stream as AsyncIterable<{ type: string; delta?: { type: string; text?: string } }>) {
