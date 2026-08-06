@@ -42,3 +42,23 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .node-rows button { cursor: pointer; border: none; }
 .node-detail { padding: 12px; border-radius: 8px; background: rgba(128,128,128,0.08); }
 .badge { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(79,70,229,0.25); margin-left: 6px; }
+.chat { display: flex; gap: 16px; align-items: flex-start; }
+.threads { width: 200px; flex: none; }
+.threads .new-thread { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); background: transparent; color: inherit; cursor: pointer; }
+.threads ul { list-style: none; padding: 0; margin: 8px 0 0; }
+.threads .thread { width: 100%; text-align: left; padding: 8px; border: none; background: transparent; color: inherit; border-radius: 8px; cursor: pointer; }
+.threads .thread.active { background: rgba(128,128,128,0.18); font-weight: 600; }
+.conversation { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.messages { display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; max-width: 80%; }
+.msg.user { align-self: flex-end; background: #4f46e5; color: white; }
+.msg.assistant { align-self: flex-start; background: rgba(128,128,128,0.12); }
+.msg.capture-note { align-self: stretch; max-width: 100%; background: transparent; padding: 0; }
+.composer { display: flex; flex-direction: column; gap: 8px; }
+.composer textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); font: inherit; background: Canvas; color: inherit; }
+.composer .send { align-self: flex-start; padding: 8px 16px; border-radius: 8px; border: none; background: #4f46e5; color: white; cursor: pointer; }
+.composer .send:disabled { opacity: 0.6; cursor: default; }
+@media (max-width: 640px) {
+  .chat { flex-direction: column; }
+  .threads { width: 100%; }
+}

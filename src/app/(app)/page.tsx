@@ -1,11 +1,11 @@
-import { CaptureBox } from "@/components/CaptureBox";
+import { ChatView } from "@/components/ChatView";
 
 export default function AskPage() {
   return (
-    <section>
+    <section className="ask-page">
       <h1>Ask</h1>
-      <p className="subtle">Paste something you learned, or jot a thought. It becomes part of your graph.</p>
-      <CaptureBox />
+      <p className="subtle">Ask a question or paste what you learned — it all becomes part of your graph.</p>
+      <ChatView />
     </section>
   );
 }
