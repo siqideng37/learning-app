@@ -34,4 +34,23 @@ describe("AnthropicLlmClient", () => {
     expect(out[0].candidateId).toBe("n1");
     expect(out[0].related).toBe(true);
   });
+
+  it("answer streams text deltas assembled in order", async () => {
+    async function* fakeStream() {
+      yield { type: "content_block_delta", delta: { type: "text_delta", text: "Min" } };
+      yield { type: "content_block_delta", delta: { type: "text_delta", text: "ne" } };
+      yield { type: "message_stop" };
+    }
+    const client = {
+      messages: { create: vi.fn(async (_opts: { stream?: boolean }) => fakeStream()) },
+    };
+    const llm = new AnthropicLlmClient({ apiKey: "k", model: "claude-sonnet-5", client: client as never });
+    const out: string[] = [];
+    for await (const c of llm.answer("what is mni?", { nodes: [{ name: "-polis", type: "Root", summary: "Greek: city" }] }, [])) {
+      out.push(c);
+    }
+    expect(out.join("")).toBe("Minne");
+    // streaming was requested
+    expect(client.messages.create.mock.calls[0][0].stream).toBe(true);
+  });
 });

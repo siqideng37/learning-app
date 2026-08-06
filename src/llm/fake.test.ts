@@ -22,4 +22,18 @@ describe("FakeLlmClient", () => {
     );
     expect(out[0].related).toBe(true);
   });
+
+  it("answer yields the configured chunks in order", async () => {
+    const fake = new FakeLlmClient({ answerChunks: ["Hello", " ", "world"] });
+    const out: string[] = [];
+    for await (const c of fake.answer("hi", { nodes: [] }, [])) out.push(c);
+    expect(out.join("")).toBe("Hello world");
+  });
+
+  it("answer defaults to a single canned chunk when unconfigured", async () => {
+    const fake = new FakeLlmClient();
+    const out: string[] = [];
+    for await (const c of fake.answer("hi", { nodes: [] }, [])) out.push(c);
+    expect(out.join("").length).toBeGreaterThan(0);
+  });
 });

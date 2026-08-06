@@ -1,11 +1,13 @@
 import type {
   LlmClient, ExtractedEntity, ExtractedRelationship, ConnectionJudgment, Vocabulary,
+  AnswerContext, ChatTurn,
 } from "./types";
 import type { Node } from "@/db/repo/graph-repo";
 
 interface FakeConfig {
   extraction?: { entities: ExtractedEntity[]; relationships: ExtractedRelationship[] };
   judgments?: ConnectionJudgment[];
+  answerChunks?: string[];
 }
 
 export class FakeLlmClient implements LlmClient {
@@ -20,5 +22,11 @@ export class FakeLlmClient implements LlmClient {
 
   async judgeConnections(_newNode: Node, _candidates: Node[]): Promise<ConnectionJudgment[]> {
     return this.config.judgments ?? [];
+  }
+
+  async *answer(_question: string, _context: AnswerContext, _history: ChatTurn[]): AsyncIterable<string> {
+    for (const chunk of this.config.answerChunks ?? ["This is a canned answer."]) {
+      yield chunk;
+    }
   }
 }

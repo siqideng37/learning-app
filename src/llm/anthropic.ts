@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type {
   LlmClient, ExtractedEntity, ExtractedRelationship, ConnectionJudgment, Vocabulary,
+  AnswerContext, ChatTurn,
 } from "./types";
 import type { Node } from "@/db/repo/graph-repo";
 
@@ -130,5 +131,29 @@ export class AnthropicLlmClient implements LlmClient {
       ],
     });
     return toolInput<JudgmentInput>(message).judgments;
+  }
+
+  async *answer(question: string, context: AnswerContext, history: ChatTurn[]): AsyncIterable<string> {
+    const grounding = context.nodes.length
+      ? "Relevant things this person has already learned (build on these, stay consistent):\n" +
+        context.nodes.map((n) => `- ${n.name} (${n.type}): ${n.summary}`).join("\n")
+      : "";
+    const stream = await this.client.messages.create({
+      model: this.model,
+      max_tokens: 1024,
+      system:
+        "You are a concise, friendly tutor helping the user build a personal knowledge graph. " +
+        "Answer clearly and briefly. " + grounding,
+      messages: [
+        ...history.map((h) => ({ role: h.role, content: h.content })),
+        { role: "user" as const, content: question },
+      ],
+      stream: true,
+    });
+    for await (const event of stream as AsyncIterable<{ type: string; delta?: { type: string; text?: string } }>) {
+      if (event.type === "content_block_delta" && event.delta?.type === "text_delta" && event.delta.text) {
+        yield event.delta.text;
+      }
+    }
   }
 }

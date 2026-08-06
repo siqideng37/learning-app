@@ -27,10 +27,20 @@ export interface ConnectionJudgment {
   reason: string;
 }
 
+export interface AnswerContext {
+  nodes: { name: string; type: string; summary: string }[];
+}
+
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
 export interface LlmClient {
   extract(
     text: string,
     vocabulary: Vocabulary,
   ): Promise<{ entities: ExtractedEntity[]; relationships: ExtractedRelationship[] }>;
   judgeConnections(newNode: Node, candidates: Node[]): Promise<ConnectionJudgment[]>;
+  answer(question: string, context: AnswerContext, history: ChatTurn[]): AsyncIterable<string>;
 }
