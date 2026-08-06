@@ -171,3 +171,24 @@ export async function getNodeWithEdges(
     edges: rows.map((r) => ({ ...r.edge, sourceName: r.sourceName, targetName: r.targetName })),
   };
 }
+
+export async function listThreads(
+  db: Db,
+): Promise<{ id: string; title: string; kind: string; createdAt: Date }[]> {
+  return db
+    .select({ id: threads.id, title: threads.title, kind: threads.kind, createdAt: threads.createdAt })
+    .from(threads)
+    .orderBy(desc(threads.createdAt));
+}
+
+export async function getThreadMessages(db: Db, threadId: string): Promise<Message[]> {
+  return db
+    .select()
+    .from(messages)
+    .where(eq(messages.threadId, threadId))
+    .orderBy(asc(messages.createdAt));
+}
+
+export async function setThreadTitle(db: Db, threadId: string, title: string): Promise<void> {
+  await db.update(threads).set({ title }).where(eq(threads.id, threadId));
+}

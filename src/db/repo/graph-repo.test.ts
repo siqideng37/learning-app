@@ -4,6 +4,7 @@ import { seedOntology } from "@/db/ontology/registry";
 import {
   createThread, addMessage, createNode, findNodeByName, createEdge,
   findNodeByNameAndType, updateNodeEmbedding, findSimilarNodes, listNodes, getNodeWithEdges,
+  listThreads, getThreadMessages, setThreadTitle,
 } from "./graph-repo";
 
 let close: (() => Promise<void>) | null = null;
@@ -100,5 +101,30 @@ describe("pipeline repository additions", () => {
     const detail = await getNodeWithEdges(db, a.id);
     expect(detail?.node.name).toBe("Minneapolis");
     expect(detail?.edges[0].targetName).toBe("-polis");
+  });
+});
+
+describe("thread repository helpers", () => {
+  it("lists threads newest-first and reads their messages oldest-first", async () => {
+    const db = await freshDb();
+    const t1 = await createThread(db, { kind: "qa", title: "first" });
+    await addMessage(db, { threadId: t1.id, role: "user", content: "q1" });
+    await addMessage(db, { threadId: t1.id, role: "assistant", content: "a1" });
+    const t2 = await createThread(db, { kind: "qa", title: "second" });
+
+    const threads = await listThreads(db);
+    expect(threads[0].id).toBe(t2.id); // newest first
+    expect(threads.map((t) => t.title)).toContain("first");
+
+    const msgs = await getThreadMessages(db, t1.id);
+    expect(msgs.map((m) => m.content)).toEqual(["q1", "a1"]);
+  });
+
+  it("sets a thread title", async () => {
+    const db = await freshDb();
+    const t = await createThread(db, { kind: "qa" });
+    await setThreadTitle(db, t.id, "Meaning of -polis");
+    const threads = await listThreads(db);
+    expect(threads.find((x) => x.id === t.id)?.title).toBe("Meaning of -polis");
   });
 });
