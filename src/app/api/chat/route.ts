@@ -28,13 +28,20 @@ export async function POST(req: Request) {
           answer += chunk;
           controller.enqueue(encoder.encode(chunk));
         }
-        controller.close();
-        // Persist + ingest after the user has the full answer.
+      } catch (err) {
+        controller.error(err);
+        return;
+      }
+      controller.close();
+      // Persist + ingest after the client has the full answer. Guard separately:
+      // the controller is already closed, so failures here must be logged, not
+      // routed through controller.error (which would be a silent no-op).
+      try {
         await finishAsk(deps, {
           threadId: prep.threadId, question: text, answer, isFirstTurn: prep.isFirstTurn,
         });
       } catch (err) {
-        controller.error(err);
+        console.error("finishAsk failed for thread", prep.threadId, err);
       }
     },
   });
