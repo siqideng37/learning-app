@@ -20,22 +20,25 @@ export default function LoginPage() {
   }
 
   return (
-    <main style={{ maxWidth: 320, margin: "20vh auto", padding: 16 }}>
-      <h1>Sign in</h1>
-      <form onSubmit={submit}>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          style={{ width: "100%", padding: 8 }}
-          autoFocus
-        />
-        <button type="submit" style={{ marginTop: 8, width: "100%", padding: 8 }}>
-          Enter
-        </button>
-        {error && <p style={{ color: "crimson" }}>Wrong password.</p>}
-      </form>
+    <main className="login-page">
+      <div className="login-card">
+        <h1 className="login-title">Knowledge Graph</h1>
+        <p className="login-subtitle">Sign in to keep learning</p>
+        <form onSubmit={submit}>
+          <label className="login-label" htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            className="login-input"
+            autoFocus
+          />
+          <button type="submit" className="login-button">Enter</button>
+          {error && <p className="error">Wrong password.</p>}
+        </form>
+      </div>
     </main>
   );
 }
