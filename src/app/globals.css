@@ -68,22 +68,22 @@ p { margin: 0 0 8px; }
 .suggestion-actions button:first-child { border-color: #4f46e5; color: #4f46e5; }
 .chat { display: flex; gap: 16px; align-items: flex-start; }
 .threads { width: 200px; flex: none; }
-.threads .new-thread { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); background: transparent; color: inherit; cursor: pointer; }
+.threads .new-thread { width: 100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; color: var(--ink); cursor: pointer; font-family: var(--font-sans); }
 .threads ul { list-style: none; padding: 0; margin: 8px 0 0; }
 .threads .thread-row { display: flex; align-items: center; gap: 2px; }
-.threads .thread { flex: 1; min-width: 0; text-align: left; padding: 8px; border: none; background: transparent; color: inherit; border-radius: 8px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.threads .thread.active { background: rgba(128,128,128,0.18); font-weight: 600; }
-.threads .thread-delete { flex: none; width: 24px; height: 24px; padding: 0; border: none; background: transparent; color: inherit; opacity: 0.5; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1; }
-.threads .thread-delete:hover { opacity: 1; background: rgba(220,38,38,0.18); }
+.threads .thread { flex: 1; min-width: 0; text-align: left; padding: 8px; border: none; background: transparent; color: var(--ink-subtle); border-radius: var(--radius-sm); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-sans); }
+.threads .thread.active { background: var(--surface-hover); color: var(--ink); font-weight: 600; }
+.threads .thread-delete { flex: none; width: 24px; height: 24px; padding: 0; border: none; background: transparent; color: var(--ink-subtle); opacity: 0.6; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1; }
+.threads .thread-delete:hover { opacity: 1; background: rgba(181,80,47,0.18); color: var(--accent); }
 .conversation { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .messages { display: flex; flex-direction: column; gap: 10px; }
-.msg { padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; max-width: 80%; }
-.msg.user { align-self: flex-end; background: #4f46e5; color: white; }
-.msg.assistant { align-self: flex-start; background: rgba(128,128,128,0.12); }
+.msg { padding: 10px 13px; border-radius: var(--radius-md); white-space: pre-wrap; max-width: 80%; font-family: var(--font-sans); font-size: 15px; }
+.msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-contrast); border-radius: var(--radius-md) var(--radius-md) 2px var(--radius-md); }
+.msg.assistant { align-self: flex-start; background: var(--surface); color: var(--ink); border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 2px; }
 .msg.capture-note { align-self: stretch; max-width: 100%; background: transparent; padding: 0; }
 .composer { display: flex; flex-direction: column; gap: 8px; }
-.composer textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); font: inherit; background: Canvas; color: inherit; }
-.composer .send { align-self: flex-start; padding: 8px 16px; border-radius: 8px; border: none; background: #4f46e5; color: white; cursor: pointer; }
+.composer textarea { width: 100%; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); font: inherit; background: #fffdf9; color: var(--ink); }
+.composer .send { align-self: flex-start; padding: 8px 16px; border-radius: var(--radius-sm); border: none; background: var(--accent); color: var(--accent-contrast); cursor: pointer; font-family: var(--font-sans); }
 .composer .send:disabled { opacity: 0.6; cursor: default; }
 @media (max-width: 640px) {
   .chat { flex-direction: column; }
