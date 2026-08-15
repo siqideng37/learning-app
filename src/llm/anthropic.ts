@@ -98,7 +98,9 @@ export class AnthropicLlmClient implements LlmClient {
             `Extract entities and relationships from the text below for a personal knowledge graph.\n` +
             `Reuse these existing entity types when they fit: ${vocabulary.nodeTypes.join(", ") || "(none yet)"}.\n` +
             `Reuse these existing relations when they fit: ${vocabulary.relations.join(", ") || "(none yet)"}.\n` +
-            `Only decompose a word into roots when the text is specifically about the word's meaning/origin.\n\n` +
+            `Only decompose a word into roots when the text is specifically about the word's meaning/origin.\n` +
+            `Always write entity names, types, summaries, and relationship descriptions in English, ` +
+            `regardless of the language the source text is written in.\n\n` +
             `TEXT:\n${text}`,
         },
       ],
@@ -164,7 +166,8 @@ export class AnthropicLlmClient implements LlmClient {
       max_tokens: 1024,
       system:
         "You are a concise, friendly tutor helping the user build a personal knowledge graph. " +
-        "Answer clearly and briefly. " + grounding,
+        "Answer clearly and briefly. Respond in the same language the user's question is written in. " +
+        grounding,
       messages: turns,
       stream: true,
     });

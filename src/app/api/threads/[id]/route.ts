@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/db/client";
-import { listThreads, getThreadMessages } from "@/db/repo/graph-repo";
+import { listThreads, getThreadMessages, deleteThread } from "@/db/repo/graph-repo";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,4 +13,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     title: thread.title,
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
   });
+}
+
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  await deleteThread(getDb(), id);
+  return new NextResponse(null, { status: 204 });
 }

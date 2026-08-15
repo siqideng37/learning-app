@@ -192,3 +192,7 @@ export async function getThreadMessages(db: Db, threadId: string): Promise<Messa
 export async function setThreadTitle(db: Db, threadId: string, title: string): Promise<void> {
   await db.update(threads).set({ title }).where(eq(threads.id, threadId));
 }
+
+export async function deleteThread(db: Db, threadId: string): Promise<void> {
+  await db.delete(threads).where(eq(threads.id, threadId));
+}

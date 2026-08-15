@@ -2,18 +2,15 @@ import { describe, it, expect, vi } from "vitest";
 import { AnthropicLlmClient } from "./anthropic";
 
 function mockAnthropic(toolInput: unknown) {
-  return {
-    messages: {
-      create: vi.fn(async () => ({
-        content: [{ type: "tool_use", name: "record", input: toolInput }],
-      })),
-    },
-  } as never;
+  const create = vi.fn(async (_opts: { messages: { content: string }[] }) => ({
+    content: [{ type: "tool_use", name: "record", input: toolInput }],
+  }));
+  return { create, client: { messages: { create } } as never };
 }
 
 describe("AnthropicLlmClient", () => {
   it("extract returns parsed entities/relationships from the tool call", async () => {
-    const client = mockAnthropic({
+    const { client } = mockAnthropic({
       entities: [{ name: "Minneapolis", type: "Place", plane: "world", summary: "", aliases: [] }],
       relationships: [],
     });
@@ -22,8 +19,15 @@ describe("AnthropicLlmClient", () => {
     expect(out.entities[0].name).toBe("Minneapolis");
   });
 
+  it("extract's prompt instructs the model to normalize output to English regardless of source language", async () => {
+    const { client, create } = mockAnthropic({ entities: [], relationships: [] });
+    const llm = new AnthropicLlmClient({ apiKey: "k", model: "claude-sonnet-5", client });
+    await llm.extract("你好，这是中文文本", { nodeTypes: [], relations: [] });
+    expect(create.mock.calls[0][0].messages[0].content).toMatch(/in english/i);
+  });
+
   it("judgeConnections returns parsed judgments from the tool call", async () => {
-    const client = mockAnthropic({
+    const { client } = mockAnthropic({
       judgments: [{ candidateId: "n1", related: true, relation: "contains_root", reason: "shared -polis" }],
     });
     const llm = new AnthropicLlmClient({ apiKey: "k", model: "claude-sonnet-5", client });
@@ -52,6 +56,19 @@ describe("AnthropicLlmClient", () => {
     expect(out.join("")).toBe("Minne");
     // streaming was requested
     expect(client.messages.create.mock.calls[0][0].stream).toBe(true);
+  });
+
+  it("answer's system prompt instructs the model to reply in the question's language", async () => {
+    async function* fakeStream() {
+      yield { type: "content_block_delta", delta: { type: "text_delta", text: "ok" } };
+    }
+    const create = vi.fn(async (_opts: { system: string }) => fakeStream());
+    const client = { messages: { create } } as never;
+    const llm = new AnthropicLlmClient({ apiKey: "k", model: "claude-sonnet-5", client });
+    for await (const _chunk of llm.answer("你好吗?", { nodes: [] }, [])) {
+      // drain the stream
+    }
+    expect(create.mock.calls[0][0].system).toMatch(/same language/i);
   });
 
   it("coalesces consecutive same-role turns so the request has alternating roles", async () => {

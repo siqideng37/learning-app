@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ThreadHistory } from "./ThreadHistory";
 import { CaptureResults } from "./CaptureResults";
 
@@ -9,6 +10,8 @@ interface ThreadRow { id: string; title: string; }
 type Summary = Parameters<typeof CaptureResults>[0]["summary"];
 
 export function ChatView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [threads, setThreads] = useState<ThreadRow[]>([]);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -25,6 +28,16 @@ export function ChatView() {
 
   useEffect(() => { void loadThreads(); }, [loadThreads]);
 
+  // A seeded question (e.g. from the Connections inbox's "Explore" action)
+  // arrives as ?seed=... — pre-fill it once, then strip it from the URL.
+  useEffect(() => {
+    const seed = searchParams.get("seed");
+    if (!seed) return;
+    setText(seed);
+    router.replace("/");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   async function openThread(id: string) {
     setThreadId(id);
     setCaptures([]);
@@ -36,6 +49,14 @@ export function ChatView() {
     setThreadId(null);
     setMessages([]);
     setCaptures([]);
+  }
+
+  async function deleteThread(id: string) {
+    if (!confirm("Delete this thread?")) return;
+    const res = await fetch(`/api/threads/${id}`, { method: "DELETE" });
+    if (!res.ok) { setError(`Delete failed (${res.status})`); return; }
+    if (id === threadId) newThread();
+    await loadThreads();
   }
 
   async function send() {
@@ -101,7 +122,13 @@ export function ChatView() {
 
   return (
     <div className="chat">
-      <ThreadHistory threads={threads} activeId={threadId} onSelect={openThread} onNew={newThread} />
+      <ThreadHistory
+        threads={threads}
+        activeId={threadId}
+        onSelect={openThread}
+        onNew={newThread}
+        onDelete={deleteThread}
+      />
       <div className="conversation">
         <div className="messages">
           {messages.map((m, i) => (

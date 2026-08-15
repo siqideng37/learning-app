@@ -4,7 +4,7 @@ import { seedOntology } from "@/db/ontology/registry";
 import {
   createThread, addMessage, createNode, findNodeByName, createEdge,
   findNodeByNameAndType, updateNodeEmbedding, findSimilarNodes, listNodes, getNodeWithEdges,
-  listThreads, getThreadMessages, setThreadTitle,
+  listThreads, getThreadMessages, setThreadTitle, deleteThread,
 } from "./graph-repo";
 
 let close: (() => Promise<void>) | null = null;
@@ -126,5 +126,18 @@ describe("thread repository helpers", () => {
     await setThreadTitle(db, t.id, "Meaning of -polis");
     const threads = await listThreads(db);
     expect(threads.find((x) => x.id === t.id)?.title).toBe("Meaning of -polis");
+  });
+
+  it("deleteThread removes the thread and cascades to its messages", async () => {
+    const db = await freshDb();
+    const t = await createThread(db, { kind: "qa", title: "doomed" });
+    await addMessage(db, { threadId: t.id, role: "user", content: "q1" });
+
+    await deleteThread(db, t.id);
+
+    const threads = await listThreads(db);
+    expect(threads.find((x) => x.id === t.id)).toBeUndefined();
+    const msgs = await getThreadMessages(db, t.id);
+    expect(msgs).toEqual([]);
   });
 });

@@ -45,7 +45,8 @@ async function makeTitle(deps: Deps, question: string): Promise<string> {
   try {
     let title = "";
     for await (const chunk of deps.llm.answer(
-      `Give a 3-6 word title (no quotes) for a conversation that starts with: "${question}"`,
+      `Give a 3-6 word title (no quotes), in English regardless of the conversation's language, ` +
+        `for a conversation that starts with: "${question}"`,
       { nodes: [] },
       [],
     )) {

@@ -5,6 +5,7 @@ import { FakeLlmClient } from "@/llm/fake";
 import { FakeEmbeddingClient } from "@/embeddings/fake";
 import { getThreadMessages, listThreads } from "@/db/repo/graph-repo";
 import { prepareAsk, finishAsk } from "./ask";
+import type { LlmClient } from "@/llm/types";
 
 let close: (() => Promise<void>) | null = null;
 afterEach(async () => { if (close) await close(); close = null; });
@@ -61,5 +62,25 @@ describe("ask orchestration", () => {
     expect(msgs.map((m) => m.role)).toEqual(["user", "assistant"]);
     const thread = (await listThreads(db)).find((t) => t.id === prep.threadId);
     expect(thread?.title.length).toBeGreaterThan(0); // auto-titled
+  });
+
+  it("finishAsk requests an English title regardless of the conversation's language", async () => {
+    const db = await freshDb();
+    const titlePrompts: string[] = [];
+    const llm: LlmClient = {
+      async extract() { return { entities: [], relationships: [] }; },
+      async judgeConnections() { return []; },
+      async *answer(question) {
+        titlePrompts.push(question);
+        yield "标题";
+      },
+    };
+    const question = "你好，什么是-polis？";
+    const prep = await prepareAsk({ db, llm, embeddings }, { text: question });
+    await finishAsk(
+      { db, llm, embeddings },
+      { threadId: prep.threadId, question, answer: "这是希腊语词根，意思是城市。", isFirstTurn: true },
+    );
+    expect(titlePrompts[titlePrompts.length - 1]).toMatch(/in english/i);
   });
 });
