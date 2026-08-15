@@ -9,12 +9,25 @@ interface Suggestion {
   reason: string;
 }
 
+type Status = "loading" | "ready" | "error";
+
 export function ConnectionsInbox() {
   const router = useRouter();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [status, setStatus] = useState<Status>("loading");
 
   useEffect(() => {
-    fetch("/api/suggestions").then((r) => r.json()).then(setSuggestions).catch(() => setSuggestions([]));
+    fetch("/api/suggestions")
+      .then((r) => {
+        if (!r.ok) throw new Error(`Request failed (${r.status})`);
+        return r.json();
+      })
+      .then((body) => {
+        if (!Array.isArray(body)) throw new Error("Unexpected response shape");
+        setSuggestions(body);
+        setStatus("ready");
+      })
+      .catch(() => setStatus("error"));
   }, []);
 
   async function dismiss(id: string) {
@@ -35,6 +48,14 @@ export function ConnectionsInbox() {
     });
     const question = `How are ${s.newNodeName} and ${s.relatedNodeName} related — ${s.reason}?`;
     router.push(`/?seed=${encodeURIComponent(question)}`);
+  }
+
+  if (status === "loading") {
+    return null;
+  }
+
+  if (status === "error") {
+    return <p className="subtle">Couldn't load connections — try refreshing.</p>;
   }
 
   if (suggestions.length === 0) {
