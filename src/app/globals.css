@@ -61,11 +61,11 @@ p { margin: 0 0 8px; }
 .node-detail { padding: 12px; border-radius: 8px; background: rgba(128,128,128,0.08); }
 .badge { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(79,70,229,0.25); margin-left: 6px; }
 .suggestions { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
-.suggestion { padding: 12px; border-radius: 8px; background: rgba(128,128,128,0.08); }
-.suggestion p { margin: 0 0 8px; }
+.suggestion { padding: 12px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); }
+.suggestion p { margin: 0 0 8px; font-family: var(--font-sans); font-size: 15px; color: var(--ink); }
 .suggestion-actions { display: flex; gap: 8px; }
-.suggestion-actions button { padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); background: transparent; color: inherit; cursor: pointer; }
-.suggestion-actions button:first-child { border-color: #4f46e5; color: #4f46e5; }
+.suggestion-actions button { padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; color: var(--ink-subtle); cursor: pointer; font-family: var(--font-sans); }
+.suggestion-actions button:first-child { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .chat { display: flex; gap: 16px; align-items: flex-start; }
 .threads { width: 200px; flex: none; }
 .threads .new-thread { width: 100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; color: var(--ink); cursor: pointer; font-family: var(--font-sans); }
