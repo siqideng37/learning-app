@@ -8,6 +8,7 @@ interface FakeConfig {
   extraction?: { entities: ExtractedEntity[]; relationships: ExtractedRelationship[] };
   judgments?: ConnectionJudgment[];
   answerChunks?: string[];
+  title?: string;
 }
 
 export class FakeLlmClient implements LlmClient {
@@ -28,5 +29,9 @@ export class FakeLlmClient implements LlmClient {
     for (const chunk of this.config.answerChunks ?? ["This is a canned answer."]) {
       yield chunk;
     }
+  }
+
+  async title(_question: string): Promise<string> {
+    return this.config.title ?? "Canned Title";
   }
 }

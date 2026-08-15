@@ -43,4 +43,11 @@ export interface LlmClient {
   ): Promise<{ entities: ExtractedEntity[]; relationships: ExtractedRelationship[] }>;
   judgeConnections(newNode: Node, candidates: Node[]): Promise<ConnectionJudgment[]>;
   answer(question: string, context: AnswerContext, history: ChatTurn[]): AsyncIterable<string>;
+  /**
+   * Generate a short thread title for a conversation starting with `question`.
+   * Always responds in English, regardless of the conversation's language —
+   * uses its own dedicated system prompt rather than answer()'s
+   * language-mirroring one, so the two instructions never conflict.
+   */
+  title(question: string): Promise<string>;
 }

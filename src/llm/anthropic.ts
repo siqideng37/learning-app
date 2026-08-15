@@ -38,6 +38,11 @@ function toolInput<T>(message: { content: Array<{ type: string; input?: unknown 
   return block.input as T;
 }
 
+function textContent(message: { content: Array<{ type: string; text?: string }> }): string {
+  const block = message.content.find((b) => b.type === "text");
+  return block?.text ?? "";
+}
+
 export class AnthropicLlmClient implements LlmClient {
   private client: Anthropic;
   private model: string;
@@ -176,5 +181,20 @@ export class AnthropicLlmClient implements LlmClient {
         yield event.delta.text;
       }
     }
+  }
+
+  async title(question: string): Promise<string> {
+    const message = await this.client.messages.create({
+      model: this.model,
+      max_tokens: 60,
+      system:
+        "You write short titles for conversations in a personal knowledge-graph app. " +
+        "Respond with ONLY a 3-6 word title (no quotes, no punctuation at the end). " +
+        "Always write the title in English, regardless of the language the conversation is in.",
+      messages: [
+        { role: "user", content: `Conversation starts with: "${question}"` },
+      ],
+    });
+    return textContent(message);
   }
 }

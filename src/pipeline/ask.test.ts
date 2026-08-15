@@ -64,15 +64,20 @@ describe("ask orchestration", () => {
     expect(thread?.title.length).toBeGreaterThan(0); // auto-titled
   });
 
-  it("finishAsk requests an English title regardless of the conversation's language", async () => {
+  it("finishAsk requests the title via the dedicated title() method (not answer()), regardless of the conversation's language", async () => {
     const db = await freshDb();
-    const titlePrompts: string[] = [];
+    const titleCalls: string[] = [];
+    const answerCalls: string[] = [];
     const llm: LlmClient = {
       async extract() { return { entities: [], relationships: [] }; },
       async judgeConnections() { return []; },
       async *answer(question) {
-        titlePrompts.push(question);
-        yield "标题";
+        answerCalls.push(question);
+        yield "这是希腊语词根，意思是城市。";
+      },
+      async title(question) {
+        titleCalls.push(question);
+        return "Polis Root Meaning";
       },
     };
     const question = "你好，什么是-polis？";
@@ -81,6 +86,11 @@ describe("ask orchestration", () => {
       { db, llm, embeddings },
       { threadId: prep.threadId, question, answer: "这是希腊语词根，意思是城市。", isFirstTurn: true },
     );
-    expect(titlePrompts[titlePrompts.length - 1]).toMatch(/in english/i);
+    // titling went through the dedicated title() method, not the language-mirroring answer()
+    expect(titleCalls).toHaveLength(1);
+    expect(titleCalls[0]).toContain(question);
+    expect(answerCalls).toHaveLength(0);
+    const thread = (await listThreads(db)).find((t) => t.id === prep.threadId);
+    expect(thread?.title).toBe("Polis Root Meaning");
   });
 });

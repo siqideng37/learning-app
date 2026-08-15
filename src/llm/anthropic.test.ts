@@ -71,6 +71,26 @@ describe("AnthropicLlmClient", () => {
     expect(create.mock.calls[0][0].system).toMatch(/same language/i);
   });
 
+  it("title returns the text content from a plain (non-streaming) completion", async () => {
+    const create = vi.fn(async (_opts: { stream?: boolean }) => ({ content: [{ type: "text", text: "Polis Root Meaning" }] }));
+    const client = { messages: { create } } as never;
+    const llm = new AnthropicLlmClient({ apiKey: "k", model: "claude-sonnet-5", client });
+    const out = await llm.title("what does -polis mean?");
+    expect(out).toBe("Polis Root Meaning");
+    // titling is a plain one-shot completion, not a stream
+    expect(create.mock.calls[0][0].stream).not.toBe(true);
+  });
+
+  it("title's system prompt always instructs English, independent of answer()'s language-mirroring prompt", async () => {
+    const create = vi.fn(async (_opts: { system: string }) => ({ content: [{ type: "text", text: "ok" }] }));
+    const client = { messages: { create } } as never;
+    const llm = new AnthropicLlmClient({ apiKey: "k", model: "claude-sonnet-5", client });
+    await llm.title("你好吗，这是关于-polis的对话？");
+    const system = create.mock.calls[0][0].system as string;
+    expect(system).toMatch(/english/i);
+    expect(system).not.toMatch(/same language/i);
+  });
+
   it("coalesces consecutive same-role turns so the request has alternating roles", async () => {
     async function* fakeStream() {
       yield { type: "content_block_delta", delta: { type: "text_delta", text: "ok" } };

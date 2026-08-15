@@ -40,19 +40,12 @@ function fallbackTitle(question: string): string {
 }
 
 async function makeTitle(deps: Deps, question: string): Promise<string> {
-  // Cheap: reuse the answer stream with a titling instruction; fall back to the
-  // trimmed question if the model returns nothing.
+  // Uses the dedicated title() method (its own always-English system prompt)
+  // rather than answer() (whose system prompt mirrors the question's
+  // language) — falls back to the trimmed question if the model returns
+  // nothing or the call fails.
   try {
-    let title = "";
-    for await (const chunk of deps.llm.answer(
-      `Give a 3-6 word title (no quotes), in English regardless of the conversation's language, ` +
-        `for a conversation that starts with: "${question}"`,
-      { nodes: [] },
-      [],
-    )) {
-      title += chunk;
-    }
-    title = title.trim().replace(/^["']|["']$/g, "");
+    const title = (await deps.llm.title(question)).trim().replace(/^["']|["']$/g, "");
     return title.length > 0 && title.length <= 80 ? title : fallbackTitle(question);
   } catch {
     return fallbackTitle(question);
