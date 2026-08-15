@@ -41,7 +41,7 @@ export interface LlmClient {
     text: string,
     vocabulary: Vocabulary,
   ): Promise<{ entities: ExtractedEntity[]; relationships: ExtractedRelationship[] }>;
-  judgeConnections(newNode: Node, candidates: Node[]): Promise<ConnectionJudgment[]>;
+  judgeConnections(newNode: Node, candidates: Node[], vocabulary: Vocabulary): Promise<ConnectionJudgment[]>;
   answer(question: string, context: AnswerContext, history: ChatTurn[]): AsyncIterable<string>;
   /**
    * Generate a short thread title for a conversation starting with `question`.

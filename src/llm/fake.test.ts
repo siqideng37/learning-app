@@ -18,7 +18,7 @@ describe("FakeLlmClient", () => {
       judgments: [{ candidateId: "n1", related: true, relation: "contains_root", reason: "shared root" }],
     });
     const out = await fake.judgeConnections(
-      { id: "x" } as never, [{ id: "n1" } as never],
+      { id: "x" } as never, [{ id: "n1" } as never], { nodeTypes: [], relations: [] },
     );
     expect(out[0].related).toBe(true);
   });

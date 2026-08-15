@@ -34,9 +34,24 @@ describe("AnthropicLlmClient", () => {
     const out = await llm.judgeConnections(
       { id: "x", name: "Annapolis" } as never,
       [{ id: "n1", name: "Minneapolis" } as never],
+      { nodeTypes: [], relations: [] },
     );
     expect(out[0].candidateId).toBe("n1");
     expect(out[0].related).toBe(true);
+  });
+
+  it("judgeConnections' prompt offers the existing relation vocabulary and requires a concise, reusable label", async () => {
+    const { client, create } = mockAnthropic({ judgments: [] });
+    const llm = new AnthropicLlmClient({ apiKey: "k", model: "claude-sonnet-5", client });
+    await llm.judgeConnections(
+      { id: "x", name: "Annapolis" } as never,
+      [{ id: "n1", name: "Minneapolis" } as never],
+      { nodeTypes: [], relations: ["derived_from", "part_of"] },
+    );
+    const sent = create.mock.calls[0][0].messages[0].content as string;
+    expect(sent).toContain("derived_from");
+    expect(sent).toContain("part_of");
+    expect(sent).toMatch(/short|concise/i);
   });
 
   it("answer streams text deltas assembled in order", async () => {

@@ -21,7 +21,9 @@ export class FakeLlmClient implements LlmClient {
     return this.config.extraction ?? { entities: [], relationships: [] };
   }
 
-  async judgeConnections(_newNode: Node, _candidates: Node[]): Promise<ConnectionJudgment[]> {
+  async judgeConnections(
+    _newNode: Node, _candidates: Node[], _vocabulary: Vocabulary,
+  ): Promise<ConnectionJudgment[]> {
     return this.config.judgments ?? [];
   }
 

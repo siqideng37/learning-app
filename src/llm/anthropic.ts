@@ -113,7 +113,9 @@ export class AnthropicLlmClient implements LlmClient {
     return toolInput<ExtractionInput>(message);
   }
 
-  async judgeConnections(newNode: Node, candidates: Node[]): Promise<ConnectionJudgment[]> {
+  async judgeConnections(
+    newNode: Node, candidates: Node[], vocabulary: Vocabulary,
+  ): Promise<ConnectionJudgment[]> {
     const message = await this.client.messages.create({
       model: this.model,
       max_tokens: 2048,
@@ -150,7 +152,10 @@ export class AnthropicLlmClient implements LlmClient {
             `New node: "${newNode.name}" (${newNode.type}). Candidates:\n` +
             candidates.map((c) => `- id=${c.id} "${c.name}" (${c.type}): ${c.summary}`).join("\n") +
             `\n\nMark a candidate related ONLY if the connection is meaningful and non-obvious ` +
-            `(a shared root/hub, a surprising cross-domain bridge). A mere same-category coincidence is NOT related.`,
+            `(a shared root/hub, a surprising cross-domain bridge). A mere same-category coincidence is NOT related.\n` +
+            `Reuse one of these existing relations when it fits: ${vocabulary.relations.join(", ") || "(none yet)"}.\n` +
+            `The "relation" field must be a short, concise, reusable relation-type label ` +
+            `(e.g. "derived_from", "part_of") — never a full sentence. Put any explanation in "reason" instead.`,
         },
       ],
     });

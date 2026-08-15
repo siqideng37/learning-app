@@ -47,7 +47,7 @@ export function NodesList() {
             {detail.edges.map((e, i) => (
               <li key={i}>
                 {e.sourceName} —<em>{e.relation}</em>→ {e.targetName}
-                {e.kind === "inferred" && <span className="badge"> inferred</span>}
+                {e.kind === "inferred" && <span className="badge"> (inferred)</span>}
               </li>
             ))}
           </ul>
