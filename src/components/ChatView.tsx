@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { ThreadHistory } from "./ThreadHistory";
 import { CaptureResults } from "./CaptureResults";
 
@@ -10,8 +9,6 @@ interface ThreadRow { id: string; title: string; }
 type Summary = Parameters<typeof CaptureResults>[0]["summary"];
 
 export function ChatView() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const [threads, setThreads] = useState<ThreadRow[]>([]);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -30,13 +27,16 @@ export function ChatView() {
 
   // A seeded question (e.g. from the Connections inbox's "Explore" action)
   // arrives as ?seed=... — pre-fill it once, then strip it from the URL.
+  // Read directly from window.location instead of useSearchParams() so this
+  // one-shot mount-time read doesn't require a Suspense boundary, and use
+  // history.replaceState instead of a router navigation so it doesn't clobber
+  // other query params or force a Next.js navigation for a plain URL cleanup.
   useEffect(() => {
-    const seed = searchParams.get("seed");
+    const seed = new URLSearchParams(window.location.search).get("seed");
     if (!seed) return;
     setText(seed);
-    router.replace("/");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   async function openThread(id: string) {
     setThreadId(id);
