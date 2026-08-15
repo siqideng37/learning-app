@@ -3,7 +3,11 @@
     "allow": [
       "Bash(git init *)",
       "Bash(git add *)",
-      "Bash(git commit -q -m 'Add knowledge graph learning app design spec *)"
+      "Bash(git commit -q -m 'Add knowledge graph learning app design spec *)",
+      "Bash(SKILL=/Users/jiayi/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development *)",
+      "Bash(git checkout *)",
+      "Bash(sed -i '' 's/Base commit \\(before Task 1\\): PENDING/Base commit \\(before Task 1\\): 48da663/' .superpowers/sdd/progress.md)",
+      "Bash(/Users/jiayi/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/task-brief docs/superpowers/plans/2026-07-13-foundation.md 1)"
     ]
   }
 }
