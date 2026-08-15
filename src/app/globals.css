@@ -1,6 +1,24 @@
-:root { color-scheme: light dark; }
+:root {
+  color-scheme: light;
+  --bg: #f7f1e6;
+  --surface: #efe6d6;
+  --surface-hover: #e3d3b8;
+  --ink: #2b2620;
+  --ink-subtle: #6b6154;
+  --accent: #b5502f;
+  --accent-contrast: #fdf6ec;
+  --border: #ddd0ba;
+  --font-serif: 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  --font-sans: system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+}
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; }
+body { margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--ink); }
+h1, h2, h3 { font-family: var(--font-serif); color: var(--ink); margin: 0 0 8px; font-weight: 600; }
+h1 { font-size: 28px; font-style: italic; }
+h2 { font-size: 20px; font-style: normal; }
+p { margin: 0 0 8px; }
 
 .shell { display: flex; flex-direction: column; min-height: 100vh; }
 .content { flex: 1; padding: 16px; }
